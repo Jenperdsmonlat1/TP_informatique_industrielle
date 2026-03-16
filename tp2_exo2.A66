@@ -1,0 +1,54 @@
+name afficheur_multiple
+$include (REG167.INC)
+assume DPP3:SYSTEM
+	
+program section CODE
+	
+	afficher proc
+		start:
+			cmp R0, #0x270F
+			jmp cc_EQ, fin
+		calcul:
+			mov R1, #1000
+			mov MDL, R0
+			divu R1
+
+			and MDL, #0x000F
+			movb RH2, MDL
+			
+			mov R1, #100
+			mov MDL, MDH
+			divu R1
+			
+			and MDL, #0x00F0
+			movb RL2, MDL
+			
+		fin:
+			mov R0, #-1
+			ret
+	afficher endp
+
+	delai proc
+		begin:
+			push R3
+			mov T3CON, #0x0086
+			mov T3, #0x9896
+			bset T3R
+		attente:
+			mov R3, T3CON
+			and R3, #0x0400
+			jmp cc_Z, attente
+			bclr T3R
+			pop R3
+			ret
+	delai endp
+
+	main proc
+	global main
+		debut:
+			movb DP7, #0xFF
+			movb DP8, #0xFF
+			
+	main endp
+program ends
+end

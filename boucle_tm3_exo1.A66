@@ -1,0 +1,38 @@
+NAME codage
+$INCLUDE (REG167.INC)
+ASSUME DPP3:SYSTEM
+ASSUME DPP0:donnee
+
+donnee SECTION DATA
+	Serie DW 10000,20000,30000,30000,30000, 10000,20000,30000,30000,30000
+	Erreur DSB 1
+	Somme DSW 1
+donnee ENDS
+
+Prog SECTION CODE
+	main PROC
+		GLOBAL MAIN
+		debut:
+			mov R1, #Serie
+			xor R0, R0
+			mov Erreur, R0
+			mov RH3, #0Ah
+
+		boucle:
+			mov R2, [R1]
+			add R0, R2
+			jmp cc_V, overflow
+			add R1, #2h
+			subb RH3, #1h
+			cmp RH3, #00h
+			jmp cc_NZ, boucle
+		fin:
+			mov Somme, R0
+			JMP cc_UC,fin
+		overflow:
+			movb RL4, #0FFh
+			movb Erreur, RL4
+			JMP cc_UC,fin
+		main ENDP
+Prog ENDS
+END

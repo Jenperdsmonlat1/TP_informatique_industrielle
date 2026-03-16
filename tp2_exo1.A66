@@ -1,0 +1,42 @@
+name afficheur_simple
+$include (REG167.INC)
+assume DPP3:SYSTEM
+assume DPP0:datas
+	
+datas section DATA
+	chiffre dw 0x007E, 0x0006, 0x00B6, 0x009E, 0x00CC, 0x00DA, 0x00FA, 0x000E, 0x00FE, 0x00DE
+datas ends
+	
+program section CODE
+	delai proc
+		begin:
+			push R3
+			mov T3CON, #0x0086
+			mov T3, #0x9896
+			bset T3R
+		attente:
+			mov R3, T3CON
+			and R3, #0x0400
+			jmp cc_Z, attente
+			bclr T3R
+			pop R3
+			ret
+	delai endp
+
+	main proc
+	global main
+		debut:
+			mov R0, #chiffre
+			mov R1, #10
+			mov DP2, #0xFFFF
+		boucle:
+			mov P2, [R0]
+			call cc_UC, delai
+			add R0, #2
+			sub R1, #1
+			jmp cc_NZ, boucle
+		fin:
+			jmp cc_UC, debut
+	main endp
+program ends
+end

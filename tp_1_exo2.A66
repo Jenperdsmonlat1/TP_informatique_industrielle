@@ -1,0 +1,39 @@
+name bandeau_led
+$include (REG167.INC)
+assume DPP3:SYSTEM
+
+
+program section CODE
+	delai proc
+		begin:
+			push R3
+			mov T3CON, #0x0086
+			mov T3, #0x9896
+			bset T3R
+		attente:
+			mov R3, T3CON
+			and R3, #0x0400
+			jmp cc_Z, attente
+			bclr T3R
+			pop R3
+			ret
+	delai endp
+	
+	main proc
+	global main
+		debut:
+			mov DP2, #0xFFFF
+			mov P2, #0x0001
+			mov R0, #16
+		clignotement:
+			call delai
+			mov R1, P2
+			shl R1, #0x0001
+			mov P2, R1
+			sub R0, #1
+			jmp cc_NZ, clignotement
+		fin:
+			jmp cc_UC, debut	
+	main endp
+program ends
+end
